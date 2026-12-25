@@ -1,11 +1,10 @@
 """Solve a math word problem with one of the released models.
 
     python -m mathlm.inference.solve "A baker makes 4 trays of 12 buns and sells 30. How many are left?"
-    python -m mathlm.inference.solve "..." --folder round3/curriculum_on_expert_iteration      # an earlier run
     python -m mathlm.inference.solve "..." --model path/to/checkpoint --format steps           # your own checkpoint
 
-The default is the best model, which writes a Python program that pycode runs. Earlier runs write a worked solution ending in
-`#### answer`, some of them with a calculator; each folder's run.json says which. One greedy sample, no voting.
+The released model writes a Python program that pycode runs. Checkpoints you train with the round 1-4 scripts write a worked solution
+ending in `#### answer` (--format steps), or call a calculator as they go (--format calc). One greedy sample, no voting.
 """
 import argparse
 import json
@@ -22,28 +21,28 @@ REPO = "Yash03813/SmolLM2-135M-GSM8K"
 FORMATS = ("program", "steps", "calc")
 
 
-def runFormat(model, folder):
-    """The `format` of the run's run.json; "program" when there is none."""
-    local = os.path.join(model, folder, "run.json")
+def runFormat(model):
+    """The `format` in the model's run.json; "program" when there is none."""
     if os.path.isdir(model):
-        path = local if os.path.exists(local) else None
+        path = os.path.join(model, "run.json")
+        path = path if os.path.exists(path) else None
     else:
         from huggingface_hub import hf_hub_download
         from huggingface_hub.utils import EntryNotFoundError
         try:
-            path = hf_hub_download(model, "run.json", subfolder = folder or None)
+            path = hf_hub_download(model, "run.json")
         except EntryNotFoundError:
             path = None
     return json.load(open(path, encoding = "utf-8"))["format"] if path else "program"
 
 
 class Solver:
-    def __init__(self, model = REPO, folder = "", fmt = None, device = None):
+    def __init__(self, model = REPO, fmt = None, device = None):
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self.format = fmt or runFormat(model, folder)
-        self.tok = AutoTokenizer.from_pretrained(model, subfolder = folder)
+        self.format = fmt or runFormat(model)
+        self.tok = AutoTokenizer.from_pretrained(model)
         dtype = torch.float16 if self.device == "cuda" else torch.float32
-        self.model = AutoModelForCausalLM.from_pretrained(model, subfolder = folder, dtype = dtype).to(self.device).eval()
+        self.model = AutoModelForCausalLM.from_pretrained(model, dtype = dtype).to(self.device).eval()
 
     @torch.inference_mode()
     def __call__(self, question, maxNewTokens = 256):
@@ -60,10 +59,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("questions", nargs = "*", help = "leave empty to type them one by one")
     ap.add_argument("--model", default = REPO, help = "Hugging Face repository or local folder")
-    ap.add_argument("--folder", default = "", help = "run folder inside it")
     ap.add_argument("--format", choices = FORMATS, help = "default: read from run.json")
     a = ap.parse_args()
-    solver = Solver(a.model, a.folder, a.format)
+    solver = Solver(a.model, a.format)
 
     def show(q):
         text, answer = solver(q)

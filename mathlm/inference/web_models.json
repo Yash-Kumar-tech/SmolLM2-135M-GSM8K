@@ -1,38 +1,14 @@
 {
- "default": "grpo_pool_3e-5",
+ "default": "grpo_full_3e-5",
  "models": [
-  {"id": "base", "model": "HuggingFaceTB/SmolLM2-135M", "group": "Starting point", "label": "SmolLM2-135M, untrained on math",
-   "format": "steps", "accuracy": 0.0,
-   "about": "The original model. It continues the text but never gives a final answer in the expected form."},
-  {"id": "sft", "run": "round1/plain_sft", "group": "Written solutions", "label": "SFT",
-   "format": "steps", "accuracy": 0.0326,
-   "about": "Fine-tuned on about 6,500 GSM8K solutions. It learns the style, but its reasoning and arithmetic are mostly wrong."},
-  {"id": "dpo", "run": "local/dpo", "group": "Written solutions", "label": "SFT, then DPO",
-   "format": "steps", "accuracy": 0.0462,
-   "about": "Trained on pairs of right and wrong answers. No clear gain: the correct ones are too rare."},
-  {"id": "grpo", "run": "round1/plain_grpo", "group": "Written solutions", "label": "SFT, then GRPO",
-   "format": "steps", "accuracy": 0.0531,
-   "about": "Reinforcement learning on whether the final answer is right. Part of its gain is always giving an answer."},
-  {"id": "tool_grpo", "run": "round1/tool_grpo", "group": "Written solutions", "label": "GRPO with a calculator",
-   "format": "steps", "calculator": true, "accuracy": 0.0728,
-   "about": "A calculator fills in every result, so the remaining mistakes are in the reasoning."},
-  {"id": "cur_exit", "run": "round3/curriculum_on_expert_iteration", "group": "Written solutions", "label": "GRPO on chosen questions, calculator",
-   "format": "steps", "calculator": true, "accuracy": 0.1183,
-   "about": "First retrained on its own correct solutions, then GRPO on questions it solves some of the time. The best written-solution model."},
-  {"id": "sft_1M", "run": "round5/sft_1m_lr3e-4", "group": "Programs", "label": "SFT on 1M programs",
-   "format": "program", "accuracy": 0.4268,
-   "about": "Writes programs instead of prose, learned from 1 million synthetic problems. The largest single jump."},
-  {"id": "grpo_1M", "run": "round5/grpo_1m_lr3e-5", "group": "Programs", "label": "SFT on 1M programs, then GRPO",
-   "format": "program", "accuracy": 0.5208,
-   "about": "Reinforcement learning on top of the 1M model."},
-  {"id": "sft_full", "run": "round5/sft_full", "group": "Programs", "label": "SFT on 9.7M programs",
-   "format": "program", "accuracy": 0.6133,
-   "about": "The same recipe with all 9.7 million synthetic problems."},
-  {"id": "grpo_full_3e-5", "run": "round5/grpo_full_lr3e-5", "group": "Programs", "label": "SFT on 9.7M programs, then GRPO",
-   "format": "program", "accuracy": 0.699,
-   "about": "Reinforcement learning on top of the 9.7M model, on GSM8K questions only. It tends to use every number in a question, even irrelevant ones."},
-  {"id": "grpo_pool_3e-5", "run": ".", "group": "Programs", "label": "SFT on 9.7M programs, then GRPO on more questions",
-   "format": "program", "accuracy": 0.6967,
-   "about": "The same with thousands of extra synthetic questions. Equal on GSM8K, better on other question sets: the best model so far."}
+  {
+   "id": "grpo_full_3e-5",
+   "run": ".",
+   "group": "Programs",
+   "label": "SFT on 9.7M programs, then GRPO",
+   "format": "program",
+   "accuracy": 0.699,
+   "about": "Trained on 9.7 million synthetic programs, then reinforcement learning on GSM8K questions. It tends to use every number in a question, even irrelevant ones."
+  }
  ]
 }

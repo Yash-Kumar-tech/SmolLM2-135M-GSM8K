@@ -4,7 +4,7 @@
     needs: pip install onnx
 
 Exports every model of the list that is missing or older than its checkpoint (or this script), copies the tokenizer and writes
-models.json. An entry's `run` is a folder of the model repository ("." = its root), `model` a model elsewhere on Hugging Face.
+models.json. An entry's `run` is a folder under --repo ("." = its root), `model` any other model on Hugging Face.
 Upload the output folder as it is to a Hugging Face repo, or keep it for local development of the web demo.
 Inputs : input_ids int64 [1, q], total int32 [] (cached + new tokens), past_key_i / past_value_i float [1, 3, past, 64]
 Outputs: next int64 [1] (the greedy token), present_key_i / present_value_i
@@ -136,7 +136,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("listing", help = "which models to offer, in menu order")
     ap.add_argument("out")
-    ap.add_argument("--repo", default = REPO, help = "Hugging Face repository or local folder with the run folders")
+    ap.add_argument("--repo", default = REPO, help = "Hugging Face repository or local folder that the `run` entries are in")
     ap.add_argument("--only", nargs = "*", default = [], help = "export just these ids (models.json then lists only them)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok = True)

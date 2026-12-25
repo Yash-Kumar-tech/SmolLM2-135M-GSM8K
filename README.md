@@ -5,11 +5,14 @@
 Can we use the usual post-training stack (SFT → DPO → GRPO, tool use) on a 135M model to teach it school-grade math? This is the code we used to find out:
 inference, supervised fine-tuning, reinforcement learning, evaluation, and an app that runs the models in your browser.
 
-The best model, **`9.7M + Mixed GRPO (3e-5)`**, answers by writing a short Python program:
+The released model, **`9.7M + GRPO (3e-5)`**, answers by writing a short Python program:
 
 | Test set | GSM8K | SVAMP | ASDiv |
 |---|---|---|---|
-| Accuracy (greedy) | **`69.75%`** | **`82.00%`** | **`80.13%`** |
+| Accuracy (greedy) | **`69.90%`** | **`77.00%`** | **`78.74%`** |
+
+It is the run with our highest GSM8K test score. A later run that added synthetic questions to GRPO scores `69.67%` there and does better on SVAMP
+(`82.00%`) and ASDiv (`80.13%`); you can train it with the commands below.
 
 ## Setup
 
@@ -24,7 +27,7 @@ The tests download SmolLM2-135M and GSM8K on first use. Most run on a CPU; some 
 
 ```bash
 python -m mathlm.inference.solve "A baker makes 4 trays of 12 buns and sells 30 of them. How many are left?"
-python -m mathlm.inference.solve "..." --folder round3/curriculum_on_expert_iteration     # a model from an earlier round
+python -m mathlm.inference.solve "..." --model path/to/checkpoint --format steps           # your own checkpoint
 python -m mathlm.inference.solve                                                          # type questions one by one
 ```
 

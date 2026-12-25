@@ -23,11 +23,11 @@ On Windows, run these from `C:\...` with a capital drive letter; Vite fails with
 
 ## Models
 The app reads `models.json` from a model folder and offers what it lists, so a new model needs no change in the app. The models are not in git. Make them
-from the published checkpoints with the exporter, **from the repository root** (it needs `pip install onnx`, and only converts what is new):
+from the published model with the exporter, **from the repository root** (it needs `pip install onnx`, and only converts what is new):
 ```bash
 python -m mathlm.inference.export_onnx mathlm/inference/web_models.json web/models
 ```
-To add one, give it an entry in [`web_models.json`](../mathlm/inference/web_models.json) (run folder, label, accuracy, format).
+To add one, give it an entry in [`web_models.json`](../mathlm/inference/web_models.json) (`model` or `run`, label, accuracy, format); `--repo` points `run` at your own checkpoints.
 
 - **Locally**, the folder is `web/models` (not in git, not copied into builds).
 - **In production**, upload the folder as it is to a Hugging Face repo and set
