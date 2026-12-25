@@ -1,0 +1,322 @@
+[
+ {
+  "text": "result = 7 // 2",
+  "value": 3.0
+ },
+ {
+  "text": "result = -7 // 2",
+  "value": -4.0
+ },
+ {
+  "text": "result = -7 % 3",
+  "value": 2.0
+ },
+ {
+  "text": "result = 7.5 % -2",
+  "value": -0.5
+ },
+ {
+  "text": "result = round(2.5)",
+  "value": 2.0
+ },
+ {
+  "text": "result = round(3.5)",
+  "value": 4.0
+ },
+ {
+  "text": "result = round(0.125, 2)",
+  "value": 0.12
+ },
+ {
+  "text": "result = round(2.675, 2)",
+  "value": 2.67
+ },
+ {
+  "text": "result = round(1250, -2)",
+  "value": 1200.0
+ },
+ {
+  "text": "result = round(1350, -2)",
+  "value": 1400.0
+ },
+ {
+  "text": "result = -2 ** 2",
+  "value": -4.0
+ },
+ {
+  "text": "result = 2 ** -1",
+  "value": 0.5
+ },
+ {
+  "text": "result = 2 ** 3 ** 2",
+  "value": 512.0
+ },
+ {
+  "text": "result = (-8) ** 0.5",
+  "value": null
+ },
+ {
+  "text": "result = 0 ** -1",
+  "value": null
+ },
+ {
+  "text": "x = 1\nresult = x if x > 2 else 5",
+  "value": 5.0
+ },
+ {
+  "text": "result = 1 < 2 < 3",
+  "value": 1.0
+ },
+ {
+  "text": "result = not 0",
+  "value": 1.0
+ },
+ {
+  "text": "a, b = 3, 4\nresult = a * b",
+  "value": 12.0
+ },
+ {
+  "text": "for i in range(5):\n    if i == 3:\n        break\n    result = i",
+  "value": 2.0
+ },
+ {
+  "text": "result = 0\nfor a, b in [(1, 2), (3, 4)]:\n    result += a * b",
+  "value": 14.0
+ },
+ {
+  "text": "result = [1, 2, 3][-1]",
+  "value": 3.0
+ },
+ {
+  "text": "result = [1][5]",
+  "value": null
+ },
+ {
+  "text": "result = 10 / 0",
+  "value": null
+ },
+ {
+  "text": "result = '5'",
+  "value": null
+ },
+ {
+  "text": "result = 1e16",
+  "value": null
+ },
+ {
+  "text": "result = 0.1 + 0.2",
+  "value": 0.30000000000000004
+ },
+ {
+  "text": "result = sum([1, 2.5])",
+  "value": 3.5
+ },
+ {
+  "text": "result = max(3, 7, 5)",
+  "value": 7.0
+ },
+ {
+  "text": "result = min([4, 2])",
+  "value": 2.0
+ },
+ {
+  "text": "import math\nresult = 3",
+  "value": null
+ },
+ {
+  "text": "result = math.ceil(7 / 2)",
+  "value": 4.0
+ },
+ {
+  "text": "result = int(-3.7)",
+  "value": -3.0
+ },
+ {
+  "text": "while True:\n    x = 1",
+  "value": null
+ },
+ {
+  "text": "result = 5;",
+  "value": 5.0
+ },
+ {
+  "text": "x: int = 5\nresult = x",
+  "value": 5.0
+ },
+ {
+  "text": "result = (1 +\n  2)",
+  "value": 3.0
+ },
+ {
+  "text": "result = 1 + \\\n  2",
+  "value": 3.0
+ },
+ {
+  "text": "if 1: result = 4",
+  "value": 4.0
+ },
+ {
+  "text": "result = 010",
+  "value": null
+ },
+ {
+  "text": "result = 1_000",
+  "value": 1000.0
+ },
+ {
+  "text": "result = .5",
+  "value": 0.5
+ },
+ {
+  "text": "result = 5.",
+  "value": 5.0
+ },
+ {
+  "text": "if 0:\n    result = 1\nelif 0:\n    result = 2\nelse:\n    result = 3",
+  "value": 3.0
+ },
+ {
+  "text": "x = 3\nx **= 2\nresult = x",
+  "value": 9.0
+ },
+ {
+  "text": "return 5",
+  "value": 5.0
+ },
+ {
+  "text": "break",
+  "value": null
+ },
+ {
+  "text": "result = 3\nbreak",
+  "value": null
+ },
+ {
+  "text": "result = [i for i in range(3)]",
+  "value": null
+ },
+ {
+  "text": "result = len([1, 2])",
+  "value": 2.0
+ },
+ {
+  "text": "result = range(3)",
+  "value": null
+ },
+ {
+  "text": "result = 5 5",
+  "value": null
+ },
+ {
+  "text": "print(3)\nresult = 1",
+  "value": null
+ },
+ {
+  "text": "result = True + 1",
+  "value": 2.0
+ },
+ {
+  "text": "result = 3 and 0",
+  "value": 0.0
+ },
+ {
+  "text": "result = 0 or 7",
+  "value": 7.0
+ },
+ {
+  "text": "result = x",
+  "value": null
+ },
+ {
+  "text": "",
+  "value": null
+ },
+ {
+  "text": "# only a comment",
+  "value": null
+ },
+ {
+  "text": "result = 7 # ok",
+  "value": 7.0
+ },
+ {
+  "text": "  result = 3",
+  "value": 3.0
+ },
+ {
+  "text": "x = 1\n  y = 2\nresult = 3",
+  "value": null
+ },
+ {
+  "text": "result = round(-2.5)",
+  "value": -2.0
+ },
+ {
+  "text": "result = round(-0.375, 2)",
+  "value": -0.38
+ },
+ {
+  "text": "result = 5 is 5",
+  "value": null
+ },
+ {
+  "text": "result = None",
+  "value": null
+ },
+ {
+  "text": "result = 100 - 5%3",
+  "value": 98.0
+ },
+ {
+  "text": "i = 0\nwhile i < 5:\n    i += 1\n    if i % 2: continue\n    result = i",
+  "value": 4.0
+ },
+ {
+  "text": "result = int()",
+  "value": 0.0
+ },
+ {
+  "text": "result = round(1.005, 2)",
+  "value": 1.0
+ },
+ {
+  "text": "result = 1 if 0 else 2 if 1 else 3",
+  "value": 2.0
+ },
+ {
+  "text": "result = 2 - - 3",
+  "value": 5.0
+ },
+ {
+  "text": "result = 1 == 1.0",
+  "value": 1.0
+ },
+ {
+  "text": "result = 5 // 0.3",
+  "value": 16.0
+ },
+ {
+  "text": "result = 1e3 // 7",
+  "value": 142.0
+ },
+ {
+  "text": "result = math.gcd(12, 18)",
+  "value": 6.0
+ },
+ {
+  "text": "result = abs(-3.5)",
+  "value": 3.5
+ },
+ {
+  "text": "result = 1 != 2 == 2",
+  "value": 1.0
+ },
+ {
+  "text": "x = 1\nif x > 2:\n    result = \"no\"\nelse:\n    result = 4",
+  "value": 4.0
+ },
+ {
+  "text": "result = \"no\"",
+  "value": null
+ }
+]

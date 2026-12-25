@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+
+# runs and data
+runs/
+data_ext/
+*.jsonl
+*.safetensors
+*.onnx

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mathlm"
+version = "0.1.0"
+description = "Training and inference code for SmolLM2-135M on grade-school math: SFT, DPO, GRPO, tool use and program-writing."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Yash-Kumar-tech" }]
+requires-python = ">=3.10"
+dependencies = ["torch>=2.8", "transformers>=4.56", "datasets", "numpy", "pyarrow", "huggingface_hub", "tqdm"]
+
+[project.optional-dependencies]
+export = ["onnx"]
+
+[tool.setuptools.packages.find]
+include = ["mathlm*"]
+
+[tool.setuptools.package-data]
+mathlm = ["split.json", "inference/web_models.json"]

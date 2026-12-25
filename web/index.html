@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>math-lm: word problems solved in your browser</title>
+    <meta
+      name="description"
+      content="A 135M-parameter language model solves math word problems by writing small programs. Runs entirely in your browser."
+    />
+    <meta property="og:title" content="math-lm: word problems solved in your browser" />
+    <meta
+      property="og:description"
+      content="A 135M-parameter language model solves math word problems by writing small programs. No server."
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23047857'/><path d='M9 12h14M9 20h14' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>"
+    />
+    <script src="./coi-serviceworker.js"></script>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fafafa;
+        --surface: #ffffff;
+        --ink: #171717;
+        --mut: #6b6b6b;
+        --line: #e5e5e5;
+        --val: #047857;
+        --bad: #b91c1c;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #070708;
+        --surface: #0e0e10;
+        --ink: #d4d4d8;
+        --mut: #8b8b94;
+        --line: #1e1e22;
+        --val: #2dd4bf;
+        --bad: #f87171;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        font: 16px/1.75 'Inter', system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 40px 20px 140px;
+      }
+      .top-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        font: 12px 'JetBrains Mono', monospace;
+        color: var(--mut);
+      }
+      .top-meta h1 {
+        display: inline;
+        margin: 0;
+        font: inherit;
+        font-weight: 500;
+        color: var(--ink);
+      }
+      .top-meta div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .top-meta button,
+      select {
+        padding: 3px 9px;
+        font-size: 11px;
+      }
+      .top-meta span {
+        flex: none;
+      }
+      .top-meta div {
+        min-width: 0;
+      }
+      #model {
+        min-width: 0;
+        max-width: 330px;
+        text-overflow: ellipsis;
+      }
+      #about {
+        margin: 0 0 24px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--mut);
+      }
+      #progress {
+        height: 2px;
+        margin-bottom: 16px;
+        background: var(--line);
+      }
+      #progress-bar {
+        height: 100%;
+        width: 0;
+        background: var(--ink);
+        transition: width 0.15s;
+      }
+
+      #question {
+        display: block;
+        width: 100%;
+        min-height: 80px;
+        padding: 0;
+        border: none;
+        outline: none;
+        resize: none;
+        overflow: hidden;
+        background: transparent;
+        color: var(--ink);
+        font: 22px/1.65 'Inter', system-ui, sans-serif;
+      }
+      #question::placeholder {
+        color: var(--mut);
+      }
+      #examples {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+        font: 12px 'JetBrains Mono', monospace;
+        color: var(--mut);
+      }
+
+      /* The program: one row per line, the computed value on the right */
+      #program {
+        margin-top: 36px;
+        font: 14px/1.6 'JetBrains Mono', monospace;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 20px;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .code {
+        min-height: 1.6em;
+        border-radius: 3px;
+        outline: none;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .code[contenteditable] {
+        cursor: text;
+      }
+      .code[contenteditable]:hover,
+      .code:focus {
+        background: color-mix(in srgb, var(--ink) 6%, transparent);
+      }
+      .code:focus {
+        box-shadow: 0 0 0 1.5px var(--mut);
+      }
+      .code.note {
+        color: var(--mut);
+      }
+      .value {
+        color: var(--val);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .row.bad .code {
+        color: var(--bad);
+      }
+      .busy .row:last-child .code::after {
+        content: '';
+        display: inline-block;
+        height: 1.1em;
+        margin-left: 1px;
+        border-left: 2px solid var(--ink);
+        vertical-align: text-bottom;
+        animation: blink 1s steps(2) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.2;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .busy .row:last-child .code::after {
+          animation: none;
+        }
+      }
+
+      #answer {
+        margin-top: 28px;
+        scroll-margin-bottom: 90px; /* clear of the bottom bar */
+      }
+      #answer-label {
+        font: 12px 'JetBrains Mono', monospace;
+        color: var(--mut);
+      }
+      #answer-value {
+        font-size: 48px;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
+      }
+      #answer-value.none {
+        font-size: 26px;
+        color: var(--mut);
+      }
+      #answer-note {
+        margin: 4px 0 12px;
+        font-size: 14px;
+        color: var(--mut);
+      }
+
+      .bottom-bar {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        width: min(640px, calc(100vw - 132px));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 12px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--surface) 92%, transparent);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px #0002;
+        z-index: 20;
+      }
+      #status {
+        font: 11px/1.4 'JetBrains Mono', monospace;
+        color: var(--mut);
+        text-align: right;
+      }
+      button,
+      select {
+        font: 12px 'JetBrains Mono', monospace;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        border-radius: 99px;
+        padding: 6px 12px;
+      }
+      select :is(optgroup, option) {
+        background: var(--surface);
+        color: var(--ink);
+      }
+      select optgroup {
+        color: var(--mut);
+        font-weight: 500;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--mut);
+      }
+      :is(button, select, a):focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      button.primary {
+        min-width: 72px;
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+        font-weight: 500;
+      }
+      button:disabled,
+      .busy #examples button {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .fab {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: var(--surface);
+        font-size: 14px;
+        box-shadow: 0 6px 18px #0002;
+        z-index: 30;
+      }
+      #help {
+        position: fixed;
+        right: 18px;
+        bottom: 74px;
+        width: min(330px, calc(100vw - 36px));
+        padding: 16px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        box-shadow: 0 12px 32px #0003;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--mut);
+        z-index: 30;
+      }
+      #help h2 {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      #help p {
+        margin: 0 0 8px;
+      }
+      #help p:last-child {
+        margin: 0;
+      }
+      @media (max-width: 520px) {
+        .wrap {
+          padding-top: 24px;
+        }
+        .top-meta {
+          flex-wrap: wrap;
+        }
+        .top-meta div {
+          width: 100%;
+        }
+        #model {
+          flex: 1;
+        }
+        #question {
+          font-size: 19px;
+        }
+        #program {
+          font-size: 13px;
+        }
+        .row {
+          gap: 12px;
+        }
+        .bottom-bar {
+          left: 14px;
+          transform: none;
+          width: calc(100vw - 90px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top-meta">
+        <span><h1>math-lm</h1> · SmolLM2-135M, on your device</span>
+        <div>
+          <select id="model" aria-label="Model" hidden></select>
+          <button id="theme" type="button" title="Switch theme">dark</button>
+        </div>
+      </header>
+      <p id="about"></p>
+      <div id="progress" hidden><div id="progress-bar"></div></div>
+
+      <textarea id="question" rows="2" aria-label="Math word problem" placeholder="Type a math word problem…"></textarea>
+      <div id="examples"><span>Try one:</span></div>
+
+      <section id="program" aria-label="Solution"></section>
+      <section id="answer" aria-live="polite" hidden>
+        <div id="answer-label">Answer</div>
+        <div id="answer-value"></div>
+        <p id="answer-note"></p>
+        <button id="reset" type="button" hidden>Undo my changes</button>
+      </section>
+    </main>
+
+    <div class="bottom-bar">
+      <button class="primary" id="go" type="button" disabled>Solve</button>
+      <span id="status" role="status"></span>
+    </div>
+
+    <button class="fab" id="fab" type="button" aria-label="Help" aria-expanded="false" aria-controls="help">?</button>
+    <div id="help" hidden>
+      <h2>How it works</h2>
+      <p>The model turns your problem into a short program. Your browser runs it line by line; the values are on the right.</p>
+      <p>Click any line to change it, such as a price or a quantity. The answer updates as you type.</p>
+      <p>The menu at the top holds the versions made along the way, with the share of test questions each gets right. The early ones write their solution as text, and some use a calculator, whose results are on the right.</p>
+      <p>The first run of a version downloads it (136 MB) and keeps it for next time. Your questions never leave your device.</p>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

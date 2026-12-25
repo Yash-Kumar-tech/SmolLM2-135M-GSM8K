@@ -1,0 +1,8 @@
+torch>=2.8
+transformers>=4.56
+datasets
+numpy
+pyarrow
+huggingface_hub
+tqdm
+# onnx        # only to export models for the web demo
