@@ -37,8 +37,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # repository variable, e.g. https://huggingface.co/<user>/<repo>/resolve/main
-          VITE_MODEL_BASE: ${{ vars.MODEL_BASE }}
+          # where the browser downloads the model from; the repository variable MODEL_BASE overrides it
+          VITE_MODEL_BASE: ${{ vars.MODEL_BASE || 'https://huggingface.co/Yash03813/SmolLM2-135M-GSM8K/resolve/main/onnx' }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -30,9 +30,10 @@ python -m mathlm.inference.export_onnx mathlm/inference/web_models.json web/mode
 To add one, give it an entry in [`web_models.json`](../mathlm/inference/web_models.json) (`model` or `run`, label, accuracy, format); `--repo` points `run` at your own checkpoints.
 
 - **Locally**, the folder is `web/models` (not in git, not copied into builds).
-- **In production**, upload the folder as it is to a Hugging Face repo and set
-  `VITE_MODEL_BASE=https://huggingface.co/<user>/<repo>/resolve/main` when building. The deploy workflow takes it from the
-  repository variable `MODEL_BASE`.
+- **In production**, the app downloads from the `onnx/` folder of
+  [the model repository](https://huggingface.co/Yash03813/SmolLM2-135M-GSM8K). To use your own, upload the folder as it is to a Hugging Face
+  repo and set `VITE_MODEL_BASE=https://huggingface.co/<user>/<repo>/resolve/main` when building, or the repository variable `MODEL_BASE`
+  for the deploy workflow.
 
 The browser keeps the model in its Cache API. `version` in `models.json` changes with the file, so an update is always picked up.
 
